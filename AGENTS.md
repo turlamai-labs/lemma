@@ -31,10 +31,11 @@ raco test -p lemma
 raco setup --doc-index --check-pkg-deps --pkgs lemma
 ```
 
-CI runs both on ubuntu, macos and windows with Racket 9.0 and 9.3, gates
-formatting with `racket scripts/fmt-check.rkt`, and renders the manual to a
-real HTML file. Run the narrowest relevant tests locally and rely on CI
-before merging.
+CI runs both on ubuntu and windows with Racket 9.0 and 9.3, and on the
+organization's self-hosted arm64 macOS runner with 9.3 (hosted macOS minutes
+are unavailable); it gates formatting with `racket scripts/fmt-check.rkt`
+and renders the manual to a real HTML file. Run the narrowest relevant
+tests locally and rely on CI before merging.
 
 ## Rules every algorithm follows
 
