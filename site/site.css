@@ -1,0 +1,112 @@
+/* ============================================================
+   Lemma site.css — per-site sections only.
+   Shared frame lives in family.css (site-kit); do not duplicate.
+   ============================================================ */
+
+/* ---------- Install block (library CTA; no installer binaries) ---------- */
+.kit-install {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+    padding: 13px 18px;
+    background: var(--kit-surface);
+    border: 1px solid var(--kit-border-strong);
+    border-radius: var(--kit-radius-m);
+}
+.kit-install code {
+    background: none;
+    padding: 0;
+    font-size: 13.5px;
+    color: var(--kit-text);
+    overflow-x: auto;
+    white-space: nowrap;
+}
+.kit-install-prompt {
+    font-family: var(--kit-font-mono);
+    font-weight: 700;
+    color: var(--kit-accent-strong);
+    user-select: none;
+}
+html[data-theme="dark"] .kit-install-prompt { color: var(--kit-accent); }
+
+/* ---------- Hero proof chips ---------- */
+.hero-proof { justify-content: center; margin-top: 30px; }
+
+/* ---------- REPL showpiece ---------- */
+.code-stage {
+    max-width: 640px;
+    margin: 56px auto 0;
+    text-align: left;
+}
+.code-window {
+    background: var(--kit-bg-elevated);
+    border: 1px solid var(--kit-border);
+    border-radius: var(--kit-radius-l);
+    box-shadow: var(--kit-shadow-lift);
+    overflow: hidden;
+}
+.code-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--kit-border);
+}
+.code-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--kit-border-strong);
+    opacity: .7;
+}
+.code-title {
+    margin-left: 10px;
+    font-family: var(--kit-font-mono);
+    font-size: 12px;
+    color: var(--kit-text-3);
+}
+.code-window pre {
+    margin: 0;
+    padding: 20px 22px 22px;
+    overflow-x: auto;
+    font-family: var(--kit-font-mono);
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--kit-text-2);
+    background: none;
+    border: 0;
+}
+.code-window code { background: none; padding: 0; font: inherit; color: inherit; }
+.c-p { color: var(--kit-text-3); }
+.c-f { color: var(--kit-accent-strong); }
+html[data-theme="dark"] .c-f { color: var(--kit-accent); }
+.c-n { color: var(--kit-text); font-weight: 600; }
+.c-o { color: var(--kit-accent-strong); }
+
+/* ---------- Inline code block in steps ---------- */
+.code-inline {
+    margin: 14px 0 0;
+    padding: 14px 16px;
+    background: var(--kit-surface);
+    border: 1px solid var(--kit-border);
+    border-radius: var(--kit-radius-m);
+    overflow-x: auto;
+    font-family: var(--kit-font-mono);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--kit-text);
+}
+
+/* ---------- Sections ---------- */
+.why-prose { max-width: 720px; margin-bottom: 36px; }
+.kit-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 28px; }
+.kit-steps .kit-step { margin: 0; }
+.kit-step pre { margin-top: 12px; }
+.kit-step .kit-install { margin-top: 12px; }
+.start-links { margin-top: 14px; }
+
+@media (max-width: 720px) {
+    .code-stage { margin-top: 36px; }
+    .kit-install { width: 100%; box-sizing: border-box; }
+}

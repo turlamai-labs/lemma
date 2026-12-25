@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-kit-id="lemma" data-kit-lang-key="lemma-lang">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lemma — 用地道的 Racket 写的算法库</title>
+    <meta name="description" content="算法与数据结构，用 Racket 写成：每个函数都有契约、写明的不变式、复杂度和可执行的示例。">
+    <link rel="canonical" href="https://lemma.jrtx.site/">
+    <meta name="theme-color" content="#2F6F5E">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Lemma">
+    <meta property="og:title" content="Lemma — Algorithms in idiomatic Racket">
+    <meta property="og:description" content="Algorithms and data structures with contracts, written invariants, cost and executed examples.">
+    <meta property="og:url" content="https://lemma.jrtx.site/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Lemma — Algorithms in idiomatic Racket">
+    <meta name="twitter:description" content="Algorithms and data structures with contracts, written invariants, cost and executed examples.">
+
+    <!-- Theme + language pre-paint: apply before first paint, no flash. -->
+    <script>
+        (function () {
+            var t;
+            try { t = localStorage.getItem('lemma-theme'); } catch (e) {}
+            if (t !== 'dark' && t !== 'light') {
+                t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.dataset.theme = t;
+            var l;
+            try { l = localStorage.getItem('lemma-lang'); } catch (e) {}
+            if (l !== 'zh' && l !== 'en') {
+                l = (navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+            }
+            document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+        })();
+    </script>
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="family.css">
+    <link rel="stylesheet" href="site.css">
+    <link rel="preload" href="fonts/newsreader-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="family.js" defer></script>
+</head>
+
+<body id="top">
+    <header class="kit-nav">
+        <div class="kit-container kit-nav-inner">
+            <a class="kit-brand" href="#top">
+                <svg class="kit-brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F6F5E"/><path fill="#FFFFFF" d="M22 14h8v29h14v7H22z"/></svg>
+                <span>Lemma</span>
+            </a>
+            <nav class="kit-nav-links">
+                <a href="#why" data-i18n="nav.why">为什么</a>
+                <a href="#standard" data-i18n="nav.standard">标准</a>
+                <a href="#start" data-i18n="nav.start">快速开始</a>
+                <a href="doc/lemma/" data-i18n="nav.docs">API 手册</a>
+                <a href="https://github.com/turlamai-labs/lemma" data-i18n="nav.github">GitHub</a>
+            </nav>
+            <div class="kit-nav-actions">
+                <div class="kit-lang">
+                    <button class="kit-lang-btn" type="button" aria-haspopup="true" aria-expanded="false">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c-4.6 4-4.6 8.4 0 12.4 4.6-4 4.6-8.4 0-12.4z"/></svg>
+                        <span class="kit-lang-current">简体中文</span>
+                    </button>
+                    <ul class="kit-lang-menu">
+                        <li><button type="button" data-kit-lang="zh">简体中文</button></li>
+                        <li><button type="button" data-kit-lang="en">English</button></li>
+                    </ul>
+                </div>
+                <button class="kit-icon-btn kit-theme-toggle" type="button" aria-pressed="false" aria-label="Theme">
+                    <svg class="kit-icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="4"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/></svg>
+                    <svg class="kit-icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero -->
+        <section class="kit-hero">
+            <div class="kit-container">
+                <span class="kit-eyebrow" data-i18n="hero.eyebrow">Racket · MIT · 预览阶段</span>
+                <h1><span data-i18n="hero.h1">算法，</span> <span class="kit-accent-word" data-i18n="hero.h1-accent">连理由一起交付。</span></h1>
+                <p class="kit-lead" data-i18n="hero.lede">Lemma 是用 Racket 写的算法与数据结构库。每个函数都有契约、写下来的不变式和复杂度，手册里的示例会真实运行，属性测试检验不变式本身。</p>
+                <div class="kit-btn-row">
+                    <div class="kit-install" role="group" aria-label="Install command">
+                        <span class="kit-install-prompt" aria-hidden="true">$</span>
+                        <code>raco pkg install --auto https://github.com/turlamai-labs/lemma.git</code>
+                    </div>
+                </div>
+                <div class="kit-btn-row">
+                    <a class="kit-btn kit-btn--primary" href="doc/lemma/" data-i18n="hero.docs">阅读 API 手册</a>
+                    <a class="kit-btn kit-btn--secondary" href="#start" data-i18n="hero.start">三分钟上手</a>
+                </div>
+                <div class="kit-platforms hero-proof" aria-label="Core properties">
+                    <span class="kit-platform-chip" data-i18n="proof.contract">契约约束</span>
+                    <span class="kit-platform-chip" data-i18n="proof.invariant">写明的不变式</span>
+                    <span class="kit-platform-chip" data-i18n="proof.examples">示例真实运行</span>
+                    <span class="kit-platform-chip" data-i18n="proof.props">属性测试</span>
+                </div>
+
+                <!-- Code showpiece: one comparator, four functions -->
+                <div class="code-stage" aria-label="Lemma example session">
+                    <div class="code-window">
+                        <div class="code-bar">
+                            <span class="code-dot" aria-hidden="true"></span>
+                            <span class="code-dot" aria-hidden="true"></span>
+                            <span class="code-dot" aria-hidden="true"></span>
+                            <span class="code-title">racket REPL</span>
+                        </div>
+<pre><code><span class="c-p">(require lemma)</span>
+<span class="c-p">(</span><span class="c-f">merge-sort</span> <span class="c-p">'(</span><span class="c-n">75</span> <span class="c-n">60</span> <span class="c-n">90</span> <span class="c-n">75</span><span class="c-p">))</span>
+<span class="c-o">'(</span><span class="c-n">60</span> <span class="c-n">75</span> <span class="c-n">75</span> <span class="c-n">90</span><span class="c-p">)</span>
+<span class="c-p">(</span><span class="c-f">lower-bound</span> <span class="c-p">#(</span><span class="c-n">60</span> <span class="c-n">75</span> <span class="c-n">75</span> <span class="c-n">90</span><span class="c-p">)</span> <span class="c-n">75</span><span class="c-p">)</span>
+<span class="c-n">1</span>
+<span class="c-p">(</span><span class="c-f">upper-bound</span> <span class="c-p">#(</span><span class="c-n">60</span> <span class="c-n">75</span> <span class="c-n">75</span> <span class="c-n">90</span><span class="c-p">)</span> <span class="c-n">75</span><span class="c-p">)</span>
+<span class="c-n">3</span>
+<span class="c-p">(</span><span class="c-f">binary-search</span> <span class="c-p">#(</span><span class="c-n">60</span> <span class="c-n">75</span> <span class="c-n">75</span> <span class="c-n">90</span><span class="c-p">)</span> <span class="c-n">70</span><span class="c-p">)</span>
+<span class="c-n">#f</span></code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why -->
+        <section id="why" class="kit-section">
+            <div class="kit-container">
+                <span class="kit-kicker" data-i18n="why.eyebrow">一个函数要说明什么</span>
+                <h2 class="kit-h2" data-i18n="why.title">能跑的代码很多，说得清的代码很少。</h2>
+                <div class="kit-prose why-prose">
+                    <p data-i18n="why.p1">网上不缺算法代码。缺的是能直接放进项目里的：它承诺什么，边界在哪里，出错时是谁的责任。Lemma 把这些当作和实现同等重要的交付物。</p>
+                </div>
+                <div class="kit-grid kit-grid--3">
+                    <article class="kit-card">
+                        <div class="kit-card-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 3H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h3M13 3h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3M10 2v16"/></svg></div>
+                        <h3 data-i18n="why.contract.title">契约</h3>
+                        <p data-i18n="why.contract.body">每个公开函数的参数和返回值都有 contract。传错类型当场报错，不会悄悄返回一个错误结果。</p>
+                    </article>
+                    <article class="kit-card">
+                        <div class="kit-card-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6l7-3 7 3-7 3-7-3zM3 10l7 3 7-3M3 14l7 3 7-3"/></svg></div>
+                        <h3 data-i18n="why.invariant.title">不变式</h3>
+                        <p data-i18n="why.invariant.body">让代码成立的那个性质写在手册里，也写在维护它的循环旁边。读循环时，读到的就是它成立的理由。</p>
+                    </article>
+                    <article class="kit-card">
+                        <div class="kit-card-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg></div>
+                        <h3 data-i18n="why.cost.title">复杂度</h3>
+                        <p data-i18n="why.cost.body">时间和空间开销，最好、最坏和原地与否，都写明，不需要从代码里推。</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Standard -->
+        <section id="standard" class="kit-section kit-section--alt">
+            <div class="kit-container">
+                <span class="kit-kicker" data-i18n="std.eyebrow">手册和测试</span>
+                <h2 class="kit-h2" data-i18n="std.title">文档里的每句话，都有东西在检查它。</h2>
+                <div class="kit-grid kit-grid--2">
+                    <div>
+                        <div class="kit-step">
+                            <span class="kit-badge" data-i18n="std.examples.badge">示例</span>
+                            <h3 data-i18n="std.examples.title">示例随构建执行</h3>
+                            <p data-i18n="std.examples.body">手册里的每段示例都是 Scribble 的可执行代码。示例写错了，文档构建就失败，所以文档不会悄悄落后于实现。</p>
+                        </div>
+                        <div class="kit-step">
+                            <span class="kit-badge" data-i18n="std.props.badge">属性</span>
+                            <h3 data-i18n="std.props.title">属性测试检验不变式</h3>
+                            <p data-i18n="std.props.body">每个函数都有一条属性测试：用参照实现或代数定律，在几百个随机输入上验证同一个不变式。排序结果与内置 sort 一致，编辑距离满足三角不等式。</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="kit-step">
+                            <span class="kit-badge" data-i18n="std.compare.badge">一个约定</span>
+                            <h3 data-i18n="std.compare.title">一个比较器，走遍整个库</h3>
+                            <p data-i18n="std.compare.body">凡是需要顺序的地方，都接受同一个严格比较器 <code>(less-than? a b)</code>，默认是 <code>&lt;</code>。归并排序、二分边界查找用的是同一个约定，换一种顺序只改一个参数。</p>
+                        </div>
+                        <div class="kit-step">
+                            <span class="kit-badge" data-i18n="std.builtin.badge">不做重复</span>
+                            <h3 data-i18n="std.builtin.title">标准库已有的，直接链接过去</h3>
+                            <p data-i18n="std.builtin.body">Racket 自带成熟的排序、堆、队列和数论函数。Lemma 不再包一层，手册里给出入口。只有标准库没有等价实现时才新增模块。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Start -->
+        <section id="start" class="kit-section kit-section--alt">
+            <div class="kit-container">
+                <span class="kit-kicker" data-i18n="start.eyebrow">快速开始</span>
+                <h2 class="kit-h2" data-i18n="start.title">三步用上。</h2>
+                <ol class="kit-steps">
+                    <li class="kit-step">
+                        <h3 data-i18n="start.one.title">安装</h3>
+                        <p data-i18n="start.one.body">只依赖 base，不编译任何 C 扩展。</p>
+                        <div class="kit-install" role="group" aria-label="Install command">
+                            <span class="kit-install-prompt" aria-hidden="true">$</span>
+                            <code>raco pkg install --auto https://github.com/turlamai-labs/lemma.git</code>
+                        </div>
+                    </li>
+                    <li class="kit-step">
+                        <h3 data-i18n="start.two.title">引入</h3>
+                        <p data-i18n="start.two.body">引入整个库，或者只引入一个算法族。</p>
+                        <pre class="code-inline"><code>(require lemma)             ; everything
+(require lemma/searching)     ; one family</code></pre>
+                    </li>
+                    <li class="kit-step">
+                        <h3 data-i18n="start.three.title">读手册</h3>
+                        <p data-i18n="start.three.body">每个函数的来由、不变式和复杂度都在 API 手册里。</p>
+                        <div class="kit-btn-row start-links">
+                            <a class="kit-btn kit-btn--primary" href="doc/lemma/" data-i18n="start.docs">API 手册</a>
+                            <a class="kit-btn kit-btn--secondary" href="https://github.com/turlamai-labs/lemma/blob/main/docs/getting-started.zh-CN.md" data-i18n="start.guide">入门指南</a>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="kit-section kit-section--tight">
+            <div class="kit-container">
+                <div class="kit-prose">
+                    <p class="kit-text-3" data-i18n="status.note">当前状态：预览。包可以安装，手册随每次提交构建，但还没有打过发布标签，API 仍可能变动。</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="kit-footer">
+        <div class="kit-container">
+            <div class="kit-footer-grid">
+                <div>
+                    <a class="kit-brand" href="#top">
+                        <svg class="kit-brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F6F5E"/><path fill="#FFFFFF" d="M22 14h8v29h14v7H22z"/></svg>
+                        <span>Lemma</span>
+                    </a>
+                    <p class="kit-footer-tagline" data-i18n="footer.tagline">连理由一起交付的算法。</p>
+                </div>
+                <div>
+                    <h4 data-i18n="footer.product">内容</h4>
+                    <ul>
+                        <li><a href="#why" data-i18n="nav.why">为什么</a></li>
+                        <li><a href="#standard" data-i18n="nav.standard">标准</a></li>
+                        <li><a href="doc/lemma/" data-i18n="nav.docs">API 手册</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 data-i18n="footer.family">家族</h4>
+                    <ul>
+                        <li><a href="https://jrtx.site/" data-i18n="footer.portal">全部产品</a></li>
+                        <li><a href="https://rivet.jrtx.site/">Rivet</a></li>
+                        <li><a href="https://glaze.jrtx.site/">Glaze</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 data-i18n="footer.legal">条款</h4>
+                    <ul>
+                        <li><a href="https://github.com/turlamai-labs/lemma">GitHub</a></li>
+                        <li><a href="https://github.com/turlamai-labs/lemma/blob/main/SECURITY.md">Security</a></li>
+                        <li><a href="https://github.com/turlamai-labs/lemma/blob/main/LICENSE">MIT</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="kit-footer-bottom">
+                <span data-i18n="footer.copyright">© 2026 TurLamAI · MIT · 不重复标准库已有的东西。</span>
+                <span class="kit-mono">site-kit v1.2.0</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Dictionaries: zh canonical, en complete. -->
+    <script type="application/json" id="kit-i18n">{
+  "__meta__": {
+    "zh": {
+      "title": "Lemma — 用地道的 Racket 写的算法库",
+      "description": "算法与数据结构，用 Racket 写成：每个函数都有契约、写明的不变式、复杂度和可执行的示例。"
+    },
+    "en": {
+      "title": "Lemma — Algorithms in idiomatic Racket",
+      "description": "Algorithms and data structures with contracts, written invariants, cost and executed examples."
+    }
+  },
+  "zh": {
+    "nav.why": "为什么",
+    "nav.standard": "标准",
+    "nav.start": "快速开始",
+    "nav.docs": "API 手册",
+    "nav.github": "GitHub",
+    "hero.eyebrow": "Racket · MIT · 预览阶段",
+    "hero.h1": "算法，",
+    "hero.h1-accent": "连理由一起交付。",
+    "hero.lede": "Lemma 是用 Racket 写的算法与数据结构库。每个函数都有契约、写下来的不变式和复杂度，手册里的示例会真实运行，属性测试检验不变式本身。",
+    "hero.docs": "阅读 API 手册",
+    "hero.start": "三分钟上手",
+    "proof.contract": "契约约束",
+    "proof.invariant": "写明的不变式",
+    "proof.examples": "示例真实运行",
+    "proof.props": "属性测试",
+    "why.eyebrow": "一个函数要说明什么",
+    "why.title": "能跑的代码很多，说得清的代码很少。",
+    "why.p1": "网上不缺算法代码。缺的是能直接放进项目里的：它承诺什么，边界在哪里，出错时是谁的责任。Lemma 把这些当作和实现同等重要的交付物。",
+    "why.contract.title": "契约",
+    "why.contract.body": "每个公开函数的参数和返回值都有 contract。传错类型当场报错，不会悄悄返回一个错误结果。",
+    "why.invariant.title": "不变式",
+    "why.invariant.body": "让代码成立的那个性质写在手册里，也写在维护它的循环旁边。读循环时，读到的就是它成立的理由。",
+    "why.cost.title": "复杂度",
+    "why.cost.body": "时间和空间开销，最好、最坏和原地与否，都写明，不需要从代码里推。",
+    "std.eyebrow": "手册和测试",
+    "std.title": "文档里的每句话，都有东西在检查它。",
+    "std.examples.badge": "示例",
+    "std.examples.title": "示例随构建执行",
+    "std.examples.body": "手册里的每段示例都是 Scribble 的可执行代码。示例写错了，文档构建就失败，所以文档不会悄悄落后于实现。",
+    "std.props.badge": "属性",
+    "std.props.title": "属性测试检验不变式",
+    "std.props.body": "每个函数都有一条属性测试：用参照实现或代数定律，在几百个随机输入上验证同一个不变式。排序结果与内置 sort 一致，编辑距离满足三角不等式。",
+    "std.compare.badge": "一个约定",
+    "std.compare.title": "一个比较器，走遍整个库",
+    "std.compare.body": "凡是需要顺序的地方，都接受同一个严格比较器 (less-than? a b)，默认是 <。归并排序、二分边界查找用的是同一个约定，换一种顺序只改一个参数。",
+    "std.builtin.badge": "不做重复",
+    "std.builtin.title": "标准库已有的，直接链接过去",
+    "std.builtin.body": "Racket 自带成熟的排序、堆、队列和数论函数。Lemma 不再包一层，手册里给出入口。只有标准库没有等价实现时才新增模块。",
+    "start.eyebrow": "快速开始",
+    "start.title": "三步用上。",
+    "start.one.title": "安装",
+    "start.one.body": "只依赖 base，不编译任何 C 扩展。",
+    "start.two.title": "引入",
+    "start.two.body": "引入整个库，或者只引入一个算法族。",
+    "start.three.title": "读手册",
+    "start.three.body": "每个函数的来由、不变式和复杂度都在 API 手册里。",
+    "start.docs": "API 手册",
+    "start.guide": "入门指南",
+    "status.note": "当前状态：预览。包可以安装，手册随每次提交构建，但还没有打过发布标签，API 仍可能变动。",
+    "footer.tagline": "连理由一起交付的算法。",
+    "footer.product": "内容",
+    "footer.family": "家族",
+    "footer.legal": "条款",
+    "footer.portal": "全部产品",
+    "footer.copyright": "© 2026 TurLamAI · MIT · 不重复标准库已有的东西。"
+  },
+  "en": {
+    "nav.why": "Why",
+    "nav.standard": "Standard",
+    "nav.start": "Quick start",
+    "nav.docs": "API manual",
+    "nav.github": "GitHub",
+    "hero.eyebrow": "Racket · MIT · Preview",
+    "hero.h1": "Algorithms,",
+    "hero.h1-accent": "delivered with their reasoning.",
+    "hero.lede": "Lemma is a library of algorithms and data structures in Racket. Every function has a contract, a written invariant and a cost; the examples in the manual really run, and property tests check the invariant itself.",
+    "hero.docs": "Read the API manual",
+    "hero.start": "Get started in three minutes",
+    "proof.contract": "Contracts",
+    "proof.invariant": "Written invariants",
+    "proof.examples": "Executed examples",
+    "proof.props": "Property tests",
+    "why.eyebrow": "WHAT A FUNCTION SHOULD SAY",
+    "why.title": "Plenty of code runs. Little of it explains itself.",
+    "why.p1": "The internet is not short of algorithm code. What is scarce is code you can drop into a project knowing what it promises, where its limits are, and who is responsible when something goes wrong. Lemma treats those as deliverables equal to the implementation.",
+    "why.contract.title": "Contract",
+    "why.contract.body": "Every public function has a contract on its arguments and result. A wrong type fails at once instead of quietly producing a wrong answer.",
+    "why.invariant.title": "Invariant",
+    "why.invariant.body": "The property that makes the code correct is written in the manual and next to the loop that maintains it. When you read the loop, you read its reason.",
+    "why.cost.title": "Cost",
+    "why.cost.body": "Time and space, best and worst case, in place or not, all stated, with nothing left to infer from the code.",
+    "std.eyebrow": "MANUAL AND TESTS",
+    "std.title": "Every sentence in the manual has something checking it.",
+    "std.examples.badge": "Examples",
+    "std.examples.title": "Examples run on every build",
+    "std.examples.body": "Each example in the manual is executable Scribble. A wrong example fails the documentation build, so the manual cannot silently fall behind the implementation.",
+    "std.props.badge": "Properties",
+    "std.props.title": "Property tests check the invariant",
+    "std.props.body": "Every function has a property test that verifies its invariant against an oracle or an algebraic law on hundreds of random inputs. Sorted output equals the built-in sort; edit distance satisfies the triangle inequality.",
+    "std.compare.badge": "One convention",
+    "std.compare.title": "One comparator across the library",
+    "std.compare.body": "Wherever an ordering is needed, the same strict comparator (less-than? a b) is accepted, defaulting to <. Merge sort and binary bounds share the convention, so a different order is one argument away.",
+    "std.builtin.badge": "No duplicates",
+    "std.builtin.title": "What Racket ships, we link to",
+    "std.builtin.body": "Racket already has well-tested sorting, heaps, queues and number theory. Lemma does not wrap them again; the manual points to them. A module is added only when the standard library has no equivalent.",
+    "start.eyebrow": "QUICK START",
+    "start.title": "Three steps to use it.",
+    "start.one.title": "Install",
+    "start.one.body": "Depends only on base. No C extension is compiled.",
+    "start.two.title": "Require",
+    "start.two.body": "Require the whole library, or only the family you need.",
+    "start.three.title": "Read the manual",
+    "start.three.body": "Why each function exists, the invariant that makes it correct and its cost are in the API manual.",
+    "start.docs": "API manual",
+    "start.guide": "Getting started",
+    "status.note": "Status: preview. The package installs and the manual builds on every commit, but no release has been tagged yet and the API may still change.",
+    "footer.tagline": "Algorithms, delivered with their reasoning.",
+    "footer.product": "Content",
+    "footer.family": "Family",
+    "footer.legal": "Legal",
+    "footer.portal": "All products",
+    "footer.copyright": "© 2026 TurLamAI · MIT · Nothing the standard library already has."
+  }
+}</script>
+</body>
+
+</html>

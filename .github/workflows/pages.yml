@@ -1,0 +1,49 @@
+name: Pages
+
+# Deploys lemma.jrtx.site from site/ plus the rendered API manual under
+# /doc/. Pages must be enabled with the "GitHub Actions" build type.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "lemma/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: Bogdanp/setup-racket@2466913449df77df2bad149d1f2fc4e1ea4795dd # v1.15
+        with:
+          architecture: x64
+          distribution: full
+          variant: CS
+          version: "9.3"
+      - name: Install package
+        run: raco pkg install --auto --no-docs --name lemma --link
+      - name: Render the manual into the site
+        run: |
+          raco scribble ++xref-in setup/xref load-collections-xref \
+            --htmls --dest site/doc lemma/scribblings/lemma.scrbl
+          test -s site/doc/lemma/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

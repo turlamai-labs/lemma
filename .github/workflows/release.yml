@@ -1,0 +1,88 @@
+name: Verified release
+
+# Publishes only an explicitly prepared changelog version on a green main
+# commit. A repository whose newest changelog section is still
+# `Unreleased` is left alone.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lemma-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: Bogdanp/setup-racket@2466913449df77df2bad149d1f2fc4e1ea4795dd # v1.15
+        with:
+          architecture: x64
+          distribution: full
+          variant: CS
+          version: "9.3"
+      - name: Verify exact main and prepared release version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$VERIFIED_SHA"
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" != "$VERIFIED_SHA" ]; then
+            echo "Stale CI run; no release"
+            exit 0
+          fi
+          outcome="$(racket scripts/release-check.rkt "$RUNNER_TEMP/release-notes.md")"
+          echo "$outcome"
+          echo "tag=${outcome#tag=}" >> "$GITHUB_OUTPUT"
+      - name: Publish prepared version if newer than latest release
+        if: steps.version.outputs.tag != 'no-release' && steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          # Do not publish a stale main or move an existing tag.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" = "$VERIFIED_SHA"
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || echo v0.0.0)
+          # A product with no release yet ships its first version as a pre-release.
+          prerelease=""
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases/latest" >/dev/null 2>&1; then
+            prerelease="--prerelease"
+          fi
+          if [ "$latest" = "$TAG" ]; then
+            echo "Already published"
+            exit 0
+          fi
+          compare() {
+            IFS=. read -r a b c <<< "${1#v}"
+            IFS=. read -r x y z <<< "${2#v}"
+            echo $(( (a * 1000000 + b * 1000 + c) - (x * 1000000 + y * 1000 + z) ))
+          }
+          if [ "$latest" != "v0.0.0" ] && [ "$(compare "$TAG" "$latest")" -le 0 ]; then
+            echo "Refusing non-increasing release version"
+            exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            test "$(git rev-list -n 1 "$TAG")" = "$VERIFIED_SHA"
+            # shellcheck disable=SC2086
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md" $prerelease
+          else
+            # shellcheck disable=SC2086
+            gh release create "$TAG" --target "$VERIFIED_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md" $prerelease
+          fi
