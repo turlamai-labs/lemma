@@ -2,30 +2,38 @@ name: CI
 
 on:
   push:
+    paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
     branches: [main]
   pull_request:
+    paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Each main commit keeps its own CI evidence. Only a superseded run of the
-# same pull request is cancelled.
 concurrency:
+  # Each main commit needs its own CI result. Superseded runs of the same
+  # pull request are cancelled.
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
-    name: Racket ${{ matrix.racket }} on ${{ runner.os }}
+    name: Racket ${{ matrix.racket }} on ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [[self-hosted, linux, x64], [self-hosted, windows, x64]]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         racket: ["9.0", "9.3"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: Bogdanp/setup-racket@2466913449df77df2bad149d1f2fc4e1ea4795dd # v1.15
+        with:
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+          distribution: full
+          variant: CS
+          version: ${{ matrix.racket }}
       - name: Install package
         run: |
           raco pkg install --auto --no-docs fmt
@@ -36,38 +44,12 @@ jobs:
         run: raco test -p lemma
       - name: Check package dependencies and build documentation
         # Documentation is platform independent; retain Racket 9.0 + 9.3 checks.
-        if: runner.os == 'Linux'
+        if: matrix.os == 'ubuntu-latest'
         run: raco setup --doc-index --check-pkg-deps --pkgs lemma
       - name: Assert the manual renders to a real artifact
         # setup exiting zero is necessary but not sufficient; pin the HTML output.
-        if: runner.os == 'Linux'
+        if: matrix.os == 'ubuntu-latest'
         run: |
           raco scribble ++xref-in setup/xref load-collections-xref \
             --htmls --dest "$RUNNER_TEMP/lemma-docs" lemma/scribblings/lemma.scrbl
           test -s "$RUNNER_TEMP/lemma-docs/lemma/index.html"
-
-  # Hosted macOS minutes are exhausted on the free plan. The macOS leg runs on
-  # the organization's Apple-silicon self-hosted runner, never for fork pull requests.
-  test-macos:
-    name: Racket 9.3 on macOS (arm64, self-hosted)
-    timeout-minutes: 20
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: [self-hosted, macos-vmpal]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      # The runner reaches mirror.racket-lang.org but not download.racket-lang.org,
-      # and setup-racket needs passwordless sudo, so Racket is preinstalled on it.
-      - name: Select Racket 9.3
-        shell: bash
-        run: echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
-      - name: Install package
-        run: |
-          for scope in installation user; do
-            raco pkg uninstall --force --batch --no-setup --scope "$scope" lemma 2>/dev/null || true
-          done
-          raco pkg install --auto --no-docs fmt
-          raco pkg install --auto --no-docs --name lemma --link
-      - name: Check formatting
-        run: racket scripts/fmt-check.rkt
-      - name: Test
-        run: raco test -p lemma
