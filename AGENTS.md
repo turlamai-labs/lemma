@@ -18,7 +18,7 @@ Portfolio decisions live in [PORTFOLIO](https://github.com/turlamai-labs/turlama
 ## Source map
 
 - `lemma/`: the library, one module per algorithm family (`sorting`, `searching`, `dynamic-programming`)
-- `lemma/scribblings/lemma.scrbl`: the manual. Rationale, invariant, cost and executed examples for every public function
+- `lemma-doc/scribblings/lemma.scrbl`: the manual. Rationale, invariant, cost and executed examples for every public function
 - `lemma-test/`: rackunit examples plus property tests (private `lemma-test` collection, not the shared `tests` one)
 - `scripts/release-check.rkt`: reads `CHANGELOG.md` and `info.rkt` for the release workflow
 - `docs/`: getting-started guides (English and Chinese) and the catalog release gate
