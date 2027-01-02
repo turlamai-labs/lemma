@@ -1,6 +1,5 @@
 #lang info
 
-;; `raco setup` discovers a collection's documentation only from the
-;; `scribblings` field of that collection's own info.rkt.
+;; Collection-level info: the manual lives in the separate `lemma-doc` collection,
+;; whose own info.rkt registers it with `raco setup`.
 (define collection "lemma")
-(define scribblings '(("scribblings/lemma.scrbl" () (library))))

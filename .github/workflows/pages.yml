@@ -38,7 +38,7 @@ jobs:
       - name: Render the manual into the site
         run: |
           raco scribble ++xref-in setup/xref load-collections-xref \
-            --htmls --dest site/doc lemma/scribblings/lemma.scrbl
+            --htmls --dest site/doc lemma-doc/scribblings/lemma.scrbl
           test -s site/doc/lemma/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
